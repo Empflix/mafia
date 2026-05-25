@@ -4,7 +4,9 @@
       <q-toolbar>
         <q-toolbar-title>
           Mafia
-          <span class="text-caption text-grey-5 q-ml-sm">— {{ player.nickname }}</span>
+          <span class="text-caption text-grey-5 q-ml-sm"
+            >— {{ player.nickname }}</span
+          >
         </q-toolbar-title>
         <q-btn
           v-if="canRename"
@@ -26,9 +28,14 @@
               <div class="text-h6 text-amber">Wróć do aktywnej gry</div>
               <p class="text-body2 text-grey-4 q-mb-none q-mt-xs">
                 <strong>{{ resumeRoom.name }}</strong>
-                <span class="mono text-amber q-ml-sm">{{ resumeRoom.code }}</span>
+                <span class="mono text-amber q-ml-sm">{{
+                  resumeRoom.code
+                }}</span>
                 · {{ phaseLabel(resumeRoom.phase) }}
-                <span v-if="!resumeRoom.connected" class="text-negative q-ml-sm">
+                <span
+                  v-if="!resumeRoom.connected"
+                  class="text-negative q-ml-sm"
+                >
                   (jesteś offline w pokoju)
                 </span>
               </p>
@@ -56,8 +63,17 @@
           <div class="col-12 col-md-6">
             <div class="card-glass q-pa-md">
               <div class="text-h6 q-mb-md">Utwórz pokój</div>
-              <q-input v-model="newRoomName" label="Nazwa pokoju" outlined dense class="q-mb-md" />
-              <q-checkbox v-model="isPrivate" label="Pokój prywatny (bez listy publicznej)" />
+              <q-input
+                v-model="newRoomName"
+                label="Nazwa pokoju"
+                outlined
+                dense
+                class="q-mb-md"
+              />
+              <q-checkbox
+                v-model="isPrivate"
+                label="Pokój prywatny (bez listy publicznej)"
+              />
               <q-btn
                 class="full-width q-mt-md"
                 color="primary"
@@ -100,7 +116,8 @@
                 <q-item-label>{{ r.name }}</q-item-label>
                 <q-item-label caption>
                   Kod: <span class="mono text-amber">{{ r.code }}</span> ·
-                  {{ r.playerCount }}/{{ r.maxPlayers }} · host: {{ r.hostNickname }}
+                  {{ r.playerCount }}/{{ r.maxPlayers }} · host:
+                  {{ r.hostNickname }}
                 </q-item-label>
               </q-item-section>
               <q-item-section side>
@@ -114,7 +131,9 @@
               </q-item-section>
             </q-item>
           </q-list>
-          <p v-else class="text-grey-6 text-center q-py-lg">Brak publicznych pokoi — utwórz własny!</p>
+          <p v-else class="text-grey-6 text-center q-py-lg">
+            Brak publicznych pokoi — utwórz własny!
+          </p>
         </div>
       </q-page>
     </q-page-container>
@@ -124,22 +143,22 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue';
-import { useRouter } from 'vue-router';
-import { useQuasar } from 'quasar';
-import { usePlayerStore } from '../stores/player';
-import { useGameStore } from '../stores/game';
-import { PHASE_LABELS } from '../composables/labels';
-import NicknameRenameDialog from '../components/NicknameRenameDialog.vue';
+import { ref, computed, onMounted } from "vue";
+import { useRouter } from "vue-router";
+import { useQuasar } from "quasar";
+import { usePlayerStore } from "../stores/player";
+import { useGameStore } from "../stores/game";
+import { PHASE_LABELS } from "../composables/labels";
+import NicknameRenameDialog from "../components/NicknameRenameDialog.vue";
 
 const $q = useQuasar();
 const router = useRouter();
 const player = usePlayerStore();
 const game = useGameStore();
 
-const newRoomName = ref('');
+const newRoomName = ref("");
 const isPrivate = ref(false);
-const joinCode = ref('');
+const joinCode = ref("");
 const creating = ref(false);
 const joining = ref(false);
 const rejoining = ref(false);
@@ -148,23 +167,24 @@ const renameOpen = ref(false);
 const resumeRoom = computed(() => game.activeRoom);
 
 const canRename = computed(() => {
-  if (game.roomState?.phase && game.roomState.phase !== 'lobby') return false;
-  if (resumeRoom.value?.phase && resumeRoom.value.phase !== 'lobby') return false;
+  if (game.roomState?.phase && game.roomState.phase !== "lobby") return false;
+  if (resumeRoom.value?.phase && resumeRoom.value.phase !== "lobby")
+    return false;
   return true;
 });
 
 function phaseLabel(phase) {
-  return PHASE_LABELS[phase] || phase || '';
+  return PHASE_LABELS[phase] || phase || "";
 }
 
 onMounted(async () => {
   game.connect(player.playerId, player.nickname);
-  game.emit('rooms:list');
+  game.emit("rooms:list");
   await game.refreshActiveRoom();
 });
 
 function refreshRooms() {
-  game.emit('rooms:list');
+  game.emit("rooms:list");
 }
 
 function openRename() {
@@ -173,16 +193,16 @@ function openRename() {
 
 async function createRoom() {
   creating.value = true;
-  const res = await game.emit('room:create', {
+  const res = await game.emit("room:create", {
     name: newRoomName.value.trim() || undefined,
     isPrivate: isPrivate.value,
   });
   creating.value = false;
-  if (res.error) $q.notify({ type: 'negative', message: res.error });
+  if (res.error) $q.notify({ type: "negative", message: res.error });
   else {
     applyAssignedNickname(res);
     player.setActiveRoom(res.code);
-    router.push({ name: 'room', params: { code: res.code } });
+    router.push({ name: "room", params: { code: res.code } });
   }
 }
 
@@ -190,7 +210,7 @@ function applyAssignedNickname(res) {
   if (res.nickname && res.nickname !== player.nickname) {
     player.setNickname(res.nickname);
     $q.notify({
-      type: 'info',
+      type: "info",
       message: `Pseudonim w pokoju: ${res.nickname}`,
       timeout: 2500,
     });
@@ -199,13 +219,13 @@ function applyAssignedNickname(res) {
 
 async function joinRoom(code) {
   joining.value = true;
-  const res = await game.emit('room:join', { code });
+  const res = await game.emit("room:join", { code });
   joining.value = false;
-  if (res.error) $q.notify({ type: 'negative', message: res.error });
+  if (res.error) $q.notify({ type: "negative", message: res.error });
   else {
     applyAssignedNickname(res);
     player.setActiveRoom(res.code);
-    router.push({ name: 'room', params: { code: res.code } });
+    router.push({ name: "room", params: { code: res.code } });
   }
 }
 
@@ -214,25 +234,28 @@ async function returnToRoom() {
   const res = await game.rejoinActiveRoom();
   rejoining.value = false;
   if (res.error) {
-    $q.notify({ type: 'negative', message: res.error });
+    $q.notify({ type: "negative", message: res.error });
     await game.refreshActiveRoom();
     return;
   }
   applyAssignedNickname(res);
   if (res.reconnected) {
-    $q.notify({ type: 'info', message: 'Wracasz do gry…', timeout: 2000 });
+    $q.notify({ type: "info", message: "Wracasz do gry…", timeout: 2000 });
   }
-  router.push({ name: 'room', params: { code: res.code || player.activeRoomCode } });
+  router.push({
+    name: "room",
+    params: { code: res.code || player.activeRoomCode },
+  });
 }
 
 async function abandonRoom() {
   const code = resumeRoom.value?.code || player.activeRoomCode;
   if (!code) return;
-  const res = await game.emit('room:abandon', { code });
-  if (res.error) $q.notify({ type: 'negative', message: res.error });
+  const res = await game.emit("room:abandon", { code });
+  if (res.error) $q.notify({ type: "negative", message: res.error });
   else {
     player.clearActiveRoom();
-    $q.notify({ type: 'info', message: 'Opuszczono pokój.' });
+    $q.notify({ type: "info", message: "Opuszczono pokój." });
     await game.refreshActiveRoom();
   }
 }

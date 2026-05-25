@@ -4,7 +4,7 @@ import {
   ROLE,
   MAFIA_SHARE_MIN,
   MAFIA_SHARE_MAX,
-} from './constants.js';
+} from "./constants.js";
 
 function shuffle(arr) {
   const a = [...arr];
@@ -18,13 +18,20 @@ function shuffle(arr) {
 function baseMafiaCount(playerCount) {
   const lo = Math.max(1, Math.ceil(playerCount * MAFIA_SHARE_MIN));
   const hi = Math.max(1, Math.floor(playerCount * MAFIA_SHARE_MAX));
-  const target = Math.round(playerCount * ((MAFIA_SHARE_MIN + MAFIA_SHARE_MAX) / 2));
+  const target = Math.round(
+    playerCount * ((MAFIA_SHARE_MIN + MAFIA_SHARE_MAX) / 2),
+  );
   if (lo <= hi) return Math.min(hi, Math.max(lo, target));
 
   const targetShare = (MAFIA_SHARE_MIN + MAFIA_SHARE_MAX) / 2;
-  const candidates = [...new Set([lo, hi, target])].filter((m) => m >= 1 && m < playerCount);
+  const candidates = [...new Set([lo, hi, target])].filter(
+    (m) => m >= 1 && m < playerCount,
+  );
   return candidates.reduce((best, m) =>
-    Math.abs(m / playerCount - targetShare) < Math.abs(best / playerCount - targetShare) ? m : best
+    Math.abs(m / playerCount - targetShare) <
+    Math.abs(best / playerCount - targetShare)
+      ? m
+      : best,
   );
 }
 
@@ -66,10 +73,16 @@ export function checkWin(room) {
   const mafia = aliveMafia(room);
   const town = aliveTown(room);
   if (mafia.length === 0) {
-    return { winner: 'town', message: 'Mafia została pokonana! Wygrywają obywatele.' };
+    return {
+      winner: "town",
+      message: "Mafia została pokonana! Wygrywają obywatele.",
+    };
   }
   if (mafia.length >= town.length) {
-    return { winner: 'mafia', message: 'Mafia przejęła kontrolę! Wygrywa mafia.' };
+    return {
+      winner: "mafia",
+      message: "Mafia przejęła kontrolę! Wygrywa mafia.",
+    };
   }
   return null;
 }
@@ -114,7 +127,10 @@ export function resetReady(room) {
 export function advanceFromRoleReveal(room, playerId) {
   room.roleRevealSeen.add(playerId);
   const eligible = aliveConnected(room);
-  if (eligible.length > 0 && eligible.every((p) => room.roleRevealSeen.has(p.id))) {
+  if (
+    eligible.length > 0 &&
+    eligible.every((p) => room.roleRevealSeen.has(p.id))
+  ) {
     room.phase = PHASE.DISCUSSION;
     room.roleRevealSeen = new Set();
     resetReady(room);
@@ -124,14 +140,19 @@ export function advanceFromRoleReveal(room, playerId) {
 export function advanceFromDiscussion(room) {
   room.phase = PHASE.NIGHT;
   resetReady(room);
-  room.nightActions = { mafia: {}, detective: null, medic: null, harakiri: null };
+  room.nightActions = {
+    mafia: {},
+    detective: null,
+    medic: null,
+    harakiri: null,
+  };
 }
 
 /** Upewnij się, że struktura akcji nocnych jest kompletna (np. po resolveDayVote). */
 export function ensureNightActions(room) {
   const prev = room.nightActions;
   room.nightActions = {
-    mafia: prev?.mafia && typeof prev.mafia === 'object' ? prev.mafia : {},
+    mafia: prev?.mafia && typeof prev.mafia === "object" ? prev.mafia : {},
     detective: prev?.detective ?? null,
     medic: prev?.medic ?? null,
     harakiri: prev?.harakiri ?? null,
@@ -140,7 +161,7 @@ export function ensureNightActions(room) {
 }
 
 export function resolveMafiaVote(votes) {
-  if (!votes || typeof votes !== 'object') return null;
+  if (!votes || typeof votes !== "object") return null;
   const tally = {};
   for (const targetId of Object.values(votes)) {
     if (!targetId) continue;
@@ -157,58 +178,61 @@ export function resolveMafiaVote(votes) {
     }
   }
   if (winners.length === 0) return null;
-  if (winners.length > 1) return winners[Math.floor(Math.random() * winners.length)];
+  if (winners.length > 1)
+    return winners[Math.floor(Math.random() * winners.length)];
   return winners[0];
 }
 
 export function submitNightAction(room, playerId, action) {
   const player = room.players.find((p) => p.id === playerId);
-  if (!player?.alive) return { error: 'Nie możesz wykonać akcji.' };
+  if (!player?.alive) return { error: "Nie możesz wykonać akcji." };
   ensureNightActions(room);
 
   const { type, targetId } = action;
 
-  if (type === 'mafia_vote') {
-    if (player.role !== ROLE.MAFIA) return { error: 'Tylko mafia głosuje.' };
-    if (!targetId || targetId === playerId) return { error: 'Wybierz cel.' };
+  if (type === "mafia_vote") {
+    if (player.role !== ROLE.MAFIA) return { error: "Tylko mafia głosuje." };
+    if (!targetId || targetId === playerId) return { error: "Wybierz cel." };
     const target = room.players.find((p) => p.id === targetId && p.alive);
-    if (!target) return { error: 'Nieprawidłowy cel.' };
-    if (target.role === ROLE.MAFIA) return { error: 'Nie możesz atakować wspólnika.' };
+    if (!target) return { error: "Nieprawidłowy cel." };
+    if (target.role === ROLE.MAFIA)
+      return { error: "Nie możesz atakować wspólnika." };
     room.nightActions.mafia[playerId] = targetId;
     return { ok: true };
   }
 
-  if (type === 'detective_check') {
-    if (player.role !== ROLE.DETECTIVE) return { error: 'Tylko detektyw.' };
-    if (room.nightActions.detective) return { error: 'Już sprawdziłeś tej nocy.' };
-    if (!targetId || targetId === playerId) return { error: 'Wybierz cel.' };
+  if (type === "detective_check") {
+    if (player.role !== ROLE.DETECTIVE) return { error: "Tylko detektyw." };
+    if (room.nightActions.detective)
+      return { error: "Już sprawdziłeś tej nocy." };
+    if (!targetId || targetId === playerId) return { error: "Wybierz cel." };
     const target = room.players.find((p) => p.id === targetId && p.alive);
-    if (!target) return { error: 'Nieprawidłowy cel.' };
+    if (!target) return { error: "Nieprawidłowy cel." };
     const isMafia = target.role === ROLE.MAFIA;
     room.nightActions.detective = { targetId, result: isMafia };
     return { ok: true, private: { isMafia, nickname: target.nickname } };
   }
 
-  if (type === 'medic_save') {
-    if (player.role !== ROLE.MEDIC) return { error: 'Tylko medyk.' };
-    if (!targetId) return { error: 'Wybierz cel.' };
+  if (type === "medic_save") {
+    if (player.role !== ROLE.MEDIC) return { error: "Tylko medyk." };
+    if (!targetId) return { error: "Wybierz cel." };
     const target = room.players.find((p) => p.id === targetId && p.alive);
-    if (!target) return { error: 'Nieprawidłowy cel.' };
+    if (!target) return { error: "Nieprawidłowy cel." };
     room.nightActions.medic = targetId;
     return { ok: true, savedNickname: target.nickname };
   }
 
-  if (type === 'harakiri') {
-    if (player.role !== ROLE.HARAKIRI) return { error: 'Tylko harakiri.' };
-    if (room.nightActions.harakiri) return { error: 'Już użyłeś mocy.' };
-    if (!targetId || targetId === playerId) return { error: 'Wybierz ofiarę.' };
+  if (type === "harakiri") {
+    if (player.role !== ROLE.HARAKIRI) return { error: "Tylko harakiri." };
+    if (room.nightActions.harakiri) return { error: "Już użyłeś mocy." };
+    if (!targetId || targetId === playerId) return { error: "Wybierz ofiarę." };
     const target = room.players.find((p) => p.id === targetId && p.alive);
-    if (!target) return { error: 'Nieprawidłowy cel.' };
+    if (!target) return { error: "Nieprawidłowy cel." };
     room.nightActions.harakiri = { selfId: playerId, targetId };
     return { ok: true };
   }
 
-  return { error: 'Nieznana akcja.' };
+  return { error: "Nieznana akcja." };
 }
 
 export function nightActionsComplete(room) {
@@ -217,7 +241,8 @@ export function nightActionsComplete(room) {
 
   const mafia = connected.filter((p) => p.role === ROLE.MAFIA);
   const mafiaVoted =
-    mafia.length === 0 || mafia.every((p) => room.nightActions.mafia[p.id] !== undefined);
+    mafia.length === 0 ||
+    mafia.every((p) => room.nightActions.mafia[p.id] !== undefined);
 
   const detective = connected.find((p) => p.role === ROLE.DETECTIVE);
   const detectiveDone = !detective || !!room.nightActions.detective;
@@ -227,7 +252,9 @@ export function nightActionsComplete(room) {
 
   const harakiri = connected.find((p) => p.role === ROLE.HARAKIRI);
   const harakiriDone =
-    !harakiri || !!room.nightActions.harakiri || !!room.nightActions.harakiriSkipped;
+    !harakiri ||
+    !!room.nightActions.harakiri ||
+    !!room.nightActions.harakiriSkipped;
 
   return mafiaVoted && detectiveDone && medicDone && harakiriDone;
 }
@@ -250,7 +277,12 @@ export function resolveNight(room) {
       const p = room.players.find((x) => x.id === id);
       if (p?.alive) {
         p.alive = false;
-        deaths.push({ id, nickname: p.nickname, role: p.role, cause: 'harakiri' });
+        deaths.push({
+          id,
+          nickname: p.nickname,
+          role: p.role,
+          cause: "harakiri",
+        });
       }
     }
   } else {
@@ -264,7 +296,12 @@ export function resolveNight(room) {
         const p = room.players.find((x) => x.id === killTarget);
         if (p?.alive) {
           p.alive = false;
-          deaths.push({ id: killTarget, nickname: p.nickname, role: p.role, cause: 'mafia' });
+          deaths.push({
+            id: killTarget,
+            nickname: p.nickname,
+            role: p.role,
+            cause: "mafia",
+          });
         }
       }
     }
@@ -288,11 +325,11 @@ export function advanceToDayVote(room) {
 
 export function submitDayVote(room, voterId, targetId) {
   const voter = room.players.find((p) => p.id === voterId);
-  if (!voter?.alive) return { error: 'Nie możesz głosować.' };
-  if (room.dayVotes[voterId]) return { error: 'Już zagłosowałeś.' };
-  if (!targetId) return { error: 'Wybierz cel.' };
+  if (!voter?.alive) return { error: "Nie możesz głosować." };
+  if (room.dayVotes[voterId]) return { error: "Już zagłosowałeś." };
+  if (!targetId) return { error: "Wybierz cel." };
   const target = room.players.find((p) => p.id === targetId && p.alive);
-  if (!target) return { error: 'Nieprawidłowy cel.' };
+  if (!target) return { error: "Nieprawidłowy cel." };
   room.dayVotes[voterId] = targetId;
   return { ok: true };
 }
@@ -310,7 +347,12 @@ export function resolveDayVote(room) {
     const p = room.players.find((x) => x.id === eliminatedId);
     if (p?.alive) {
       p.alive = false;
-      deaths.push({ id: eliminatedId, nickname: p.nickname, role: p.role, cause: 'vote' });
+      deaths.push({
+        id: eliminatedId,
+        nickname: p.nickname,
+        role: p.role,
+        cause: "vote",
+      });
     }
   }
   room.lastDay = { deaths, round: room.round };
@@ -358,7 +400,9 @@ export function tryAutoAdvance(room) {
     return true;
   }
   if (room.phase === PHASE.ROLE_REVEAL) {
-    const eligible = room.players.filter((p) => p.alive && p.connected !== false);
+    const eligible = room.players.filter(
+      (p) => p.alive && p.connected !== false,
+    );
     if (
       eligible.length > 0 &&
       eligible.every((p) => room.roleRevealSeen?.has(p.id))
