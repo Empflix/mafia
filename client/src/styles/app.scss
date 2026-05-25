@@ -1,0 +1,182 @@
+body {
+  font-family: 'Crimson Pro', Georgia, serif;
+  background: #0d0d12;
+  color: #e8e4dc;
+}
+
+.mono {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.page-mafia {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -20%, rgba(139, 38, 53, 0.25), transparent),
+    radial-gradient(ellipse 60% 40% at 100% 100%, rgba(201, 162, 39, 0.08), transparent),
+    #0d0d12;
+}
+
+.card-glass {
+  background: rgba(26, 26, 46, 0.75);
+  border: 1px solid rgba(201, 162, 39, 0.15);
+  border-radius: 12px;
+  backdrop-filter: blur(8px);
+}
+
+.role-card {
+  text-align: center;
+  padding: 2rem;
+
+  .role-reveal-hint {
+    font-size: 0.9rem;
+    letter-spacing: 0.02em;
+    margin-bottom: 1rem;
+    transition: opacity 0.25s ease;
+  }
+
+  .role-reveal-secret {
+    filter: blur(28px) brightness(0.45) contrast(0.85);
+    opacity: 0.35;
+    user-select: none;
+    transition:
+      filter 0.3s ease,
+      opacity 0.3s ease;
+  }
+
+  &:hover .role-reveal-secret {
+    filter: blur(0);
+    opacity: 1;
+    user-select: text;
+  }
+
+  &:hover .role-reveal-hint {
+    opacity: 0;
+    height: 0;
+    margin: 0 !important;
+    overflow: hidden;
+  }
+
+  @media (hover: none) {
+    &:active .role-reveal-secret {
+      filter: blur(0);
+      opacity: 1;
+    }
+
+    &:active .role-reveal-hint {
+      opacity: 0;
+    }
+  }
+
+  .role-icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+    line-height: 1;
+  }
+
+  .role-name {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #c9a227;
+  }
+}
+
+.chat-messages {
+  max-height: 280px;
+  overflow-y: auto;
+
+  .msg {
+    padding: 0.35rem 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+
+    .nick {
+      font-weight: 600;
+      color: #c9a227;
+      margin-right: 0.5rem;
+    }
+  }
+}
+
+.player-chip {
+  &.dead {
+    opacity: 0.45;
+    text-decoration: line-through;
+  }
+}
+
+.phase-banner {
+  background: linear-gradient(90deg, #8b2635, #5c1a24);
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  font-size: 0.85rem;
+}
+
+.death-card {
+  border: 2px solid;
+  border-radius: 12px;
+  padding: 1.25rem 1rem;
+  margin: 0.75rem auto;
+  max-width: 460px;
+  text-align: center;
+  background: rgba(0, 0, 0, 0.35);
+
+  .death-emoji {
+    font-size: 3rem;
+    line-height: 1;
+    margin-bottom: 0.25rem;
+  }
+
+  .death-name {
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin-bottom: 0.4rem;
+  }
+
+  .death-role {
+    display: inline-block;
+    padding: 0.15rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+
+  .death-flavor {
+    margin-top: 0.6rem;
+    font-style: italic;
+    color: #cfc8b8;
+    font-size: 0.95rem;
+  }
+
+  &.role-mafia {
+    border-color: #9b2226;
+    .death-role { background: #9b2226; color: #fff; }
+  }
+  &.role-detective {
+    border-color: #4a6fa5;
+    .death-role { background: #4a6fa5; color: #fff; }
+  }
+  &.role-medic {
+    border-color: #2d6a4f;
+    .death-role { background: #2d6a4f; color: #fff; }
+  }
+  &.role-harakiri {
+    border-color: #d97706;
+    .death-role { background: #d97706; color: #fff; }
+  }
+  &.role-civilian {
+    border-color: #6b7280;
+    .death-role { background: #6b7280; color: #fff; }
+  }
+}
+
+.key-role-strike {
+  animation: pulse-amber 1.2s ease-out;
+}
+@keyframes pulse-amber {
+  0% { box-shadow: 0 0 0 0 rgba(201, 162, 39, 0.7); }
+  100% { box-shadow: 0 0 0 24px rgba(201, 162, 39, 0); }
+}
