@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env
+.env.local
+.env.production
+.env.production.local
+.firebase/
+*.log
+.DS_Store

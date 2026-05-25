@@ -1,0 +1,19 @@
+{
+  "name": "mafia-game",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently \"npm run dev:server\" \"npm run dev:client\"",
+    "dev:server": "npm run dev --prefix server",
+    "dev:client": "npm run dev --prefix client",
+    "build": "npm run build --prefix client",
+    "start": "npm run start --prefix server",
+    "deploy:hosting": "npm run build && npx firebase-tools deploy --only hosting",
+    "firebase:login": "npx firebase-tools login",
+    "firebase:emulator": "npx firebase-tools emulators:start --only hosting"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "firebase-tools": "^14.0.0"
+  }
+}
